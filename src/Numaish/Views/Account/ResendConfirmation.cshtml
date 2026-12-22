@@ -1,0 +1,37 @@
+@model Numaish.ViewModels.Account.ResendConfirmationViewModel
+@{
+    ViewData["Title"] = "Resend Confirmation Email";
+}
+
+<section class="gallery-section auth-section">
+    <div class="container gallery-container">
+        <div class="auth-panel">
+            <p class="eyebrow">Email Confirmation</p>
+            <h1 class="display-heading auth-title">Send a Fresh Link</h1>
+            <p class="auth-subtitle">
+                Enter the email address you used when registering and we will send a new confirmation link.
+            </p>
+
+            <form method="post" action="/account/resend-confirmation" class="gallery-form" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="form-alert form-alert-error" role="alert"></div>
+
+                <div class="mb-4">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control gallery-input" autocomplete="email" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+
+                <button type="submit" class="btn btn-numaish-primary w-100">Send Confirmation Link</button>
+            </form>
+
+            <p class="auth-footer-note">
+                Remembered your details? <a class="editorial-link" href="/account/login">Sign in</a>.
+            </p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

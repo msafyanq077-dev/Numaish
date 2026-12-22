@@ -1,0 +1,42 @@
+@using Microsoft.Extensions.Options
+@inject IOptions<NumaishOptions> NumaishConfig
+@{
+    ViewData["Title"] = "About";
+    var supportEmail = NumaishConfig.Value.SupportEmail;
+}
+
+<section class="gallery-section static-page-section">
+    <div class="container gallery-container">
+        <article class="editorial-doc">
+            <p class="eyebrow">About Numaish</p>
+            <h1 class="display-heading">A quiet exhibition space for Pakistani art.</h1>
+            <p class="lead-copy">
+                <span lang="ur" dir="rtl">نمائش</span> (Numaish) showcases original artwork by local and emerging artists across Pakistan and connects them directly with collectors and visitors.
+            </p>
+
+            <h2>No Middlemen, No Checkout</h2>
+            <p>
+                Numaish is simply a place to discover art and speak with the people who make it. There are no shopping carts, online payments, auctions, shipping services, or sales commissions. When a piece speaks to you, reach out to the artist directly and arrange anything further together.
+            </p>
+
+            <h2>Authentic Artists &amp; Original Work</h2>
+            <p>
+                Every exhibiting artist verifies their email address, shares at least one public portfolio or social profile, and confirms that each piece is their own original creation. Uploaded artwork photos are automatically checked to help keep the gallery free of duplicate or copied listings and cleanly prepared for viewing.
+            </p>
+
+            <h2>A Self-Moderated Community</h2>
+            <p>
+                Numaish relies on clear, fair community safeguards. If several established members report a listing, it is temporarily paused from the public gallery and the artist is notified by email so they can review the feedback and request a second look.
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(supportEmail))
+            {
+                <h2>Contact</h2>
+                <p>
+                    For review requests or general questions, write to
+                    <a class="editorial-link" href="mailto:@supportEmail">@supportEmail</a>.
+                </p>
+            }
+        </article>
+    </div>
+</section>

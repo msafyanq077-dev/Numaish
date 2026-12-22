@@ -1,0 +1,19 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="gallery-section error-section">
+    <div class="container gallery-container">
+        <div class="error-panel">
+            <p class="eyebrow">Gallery Notice</p>
+            <h1 class="display-heading error-title">@Model.Title</h1>
+            <p class="lead-copy error-copy">@Model.Message</p>
+
+            <div class="error-actions">
+                <a class="btn btn-numaish-primary" href="/">Return Home</a>
+                <a class="btn btn-numaish-outline" href="/artworks">Browse Gallery</a>
+            </div>
+        </div>
+    </div>
+</section>

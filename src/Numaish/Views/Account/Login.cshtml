@@ -1,0 +1,67 @@
+@model Numaish.ViewModels.Account.LoginViewModel
+@{
+    ViewData["Title"] = "Sign In";
+    var notice = TempData["AuthNotice"] as string;
+    var showResendLink = (ViewData["ShowResendLink"] as bool?) == true;
+}
+
+<section class="gallery-section auth-section">
+    <div class="container gallery-container">
+        <div class="auth-panel">
+            <p class="eyebrow">Welcome Back</p>
+            <h1 class="display-heading auth-title">Sign In</h1>
+            <p class="auth-subtitle">
+                Access your artist profile, saved inquiries, or gallery account.
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(notice))
+            {
+                <div class="form-alert form-alert-success mb-3" role="status">@notice</div>
+            }
+
+            <form method="post" action="/account/login" class="gallery-form" novalidate>
+                @Html.AntiForgeryToken()
+                <input asp-for="ReturnUrl" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="form-alert form-alert-error" role="alert"></div>
+
+                @if (showResendLink)
+                {
+                    <p class="field-hint mb-3">
+                        Need a new confirmation link? <a class="editorial-link" href="/account/resend-confirmation">Send it again</a>.
+                    </p>
+                }
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control gallery-input" autocomplete="email" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-baseline">
+                        <label asp-for="Password" class="form-label"></label>
+                        <a class="small-link" href="/account/forgot-password">Forgot password?</a>
+                    </div>
+                    <input asp-for="Password" class="form-control gallery-input" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+
+                <div class="form-check gallery-check mb-4">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label"></label>
+                </div>
+
+                <button type="submit" class="btn btn-numaish-primary w-100">Sign In</button>
+            </form>
+
+            <div class="auth-divider-links">
+                <a class="editorial-link" href="/account/register-visitor">Join as Visitor</a>
+                <a class="editorial-link" href="/account/register-artist">Register as Artist</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

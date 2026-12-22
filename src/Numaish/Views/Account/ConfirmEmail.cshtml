@@ -1,0 +1,32 @@
+@{
+    var confirmed = (ViewData["Confirmed"] as bool?) == true;
+    ViewData["Title"] = confirmed ? "Email Confirmed" : "Confirmation Link Unavailable";
+}
+
+<section class="gallery-section auth-section">
+    <div class="container gallery-container">
+        <div class="auth-panel text-center">
+            <p class="eyebrow">@(confirmed ? "Account Ready" : "Link Expired")</p>
+            <h1 class="display-heading auth-title">
+                @(confirmed ? "Your email is confirmed" : "We could not confirm your email")
+            </h1>
+            <p class="auth-subtitle mx-auto mb-4">
+                @(confirmed
+                    ? "Thank you for verifying your address. You can now sign in and explore Numaish."
+                    : "This confirmation link may have expired or already been used. You can request a fresh link anytime.")
+            </p>
+
+            <div class="error-actions">
+                @if (confirmed)
+                {
+                    <a class="btn btn-numaish-primary" href="/account/login">Sign In</a>
+                }
+                else
+                {
+                    <a class="btn btn-numaish-primary" href="/account/resend-confirmation">Send New Link</a>
+                }
+                <a class="btn btn-numaish-outline" href="/">Return Home</a>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,57 @@
+@model Numaish.ViewModels.Account.RegisterVisitorViewModel
+@{
+    ViewData["Title"] = "Create Visitor Account";
+}
+
+<section class="gallery-section auth-section">
+    <div class="container gallery-container">
+        <div class="auth-panel">
+            <p class="eyebrow">Join Numaish</p>
+            <h1 class="display-heading auth-title">Create a Visitor Account</h1>
+            <p class="auth-subtitle">
+                Save your details to message artists directly about pieces you love. Are you an artist?
+                <a class="editorial-link" href="/account/register-artist">Register as an artist instead</a>.
+            </p>
+
+            <form method="post" action="/account/register-visitor" class="gallery-form" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="form-alert form-alert-error" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control gallery-input" autocomplete="name" />
+                    <span asp-validation-for="FullName" class="field-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control gallery-input" autocomplete="email" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control gallery-input" autocomplete="new-password" />
+                    <div class="field-hint">At least 8 characters with an uppercase letter, a lowercase letter, and a number.</div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control gallery-input" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                </div>
+
+                <button type="submit" class="btn btn-numaish-primary w-100">Create Account</button>
+            </form>
+
+            <p class="auth-footer-note">
+                Already have an account? <a class="editorial-link" href="/account/login">Sign in</a>.
+            </p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

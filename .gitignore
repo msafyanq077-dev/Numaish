@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.*.Local.json
+secrets/
+*.user
+*.pfx
+*.key
+bin/
+obj/
+wwwroot/uploads/
+uploads/
+.vs/
+.idea/

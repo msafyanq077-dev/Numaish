@@ -1,0 +1,133 @@
+@model Numaish.ViewModels.Dashboard.EditArtistProfileViewModel
+@{
+    ViewData["Title"] = "Edit Artist Profile";
+    var notice = TempData["ProfileNotice"] as string;
+}
+
+<section class="gallery-section static-page-section">
+    <div class="container gallery-container">
+        <div class="auth-panel auth-panel-wide">
+            <nav class="studio-subnav mb-4" aria-label="Artist studio navigation">
+                <a class="studio-subnav-link" href="/dashboard">Dashboard</a>
+                <a class="studio-subnav-link" href="/dashboard/artworks/new">Upload Artwork</a>
+                <a class="studio-subnav-link active" href="/dashboard/profile" aria-current="page">Edit Profile</a>
+            </nav>
+
+            <p class="eyebrow">Artist Studio</p>
+            <h1 class="display-heading auth-title">Edit Artist Profile</h1>
+            <p class="auth-subtitle">
+                Keep your public biography, photo, and contact links up to date so visitors can discover your work and reach you easily.
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(notice))
+            {
+                <div class="form-alert form-alert-success mb-3" role="status">@notice</div>
+            }
+
+            @if (Model.UploadsSuspendedUntil.HasValue && Model.UploadsSuspendedUntil.Value > DateTime.UtcNow)
+            {
+                <div class="form-alert form-alert-error mb-4" role="alert">
+                    New uploads are temporarily paused until @Model.UploadsSuspendedUntil.Value.ToLocalTime().ToString("d MMMM yyyy").
+                </div>
+            }
+
+            <form method="post" action="/dashboard/profile" enctype="multipart/form-data" class="gallery-form" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="form-alert form-alert-error" role="alert"></div>
+
+                <div class="profile-photo-row mb-4">
+                    <div class="profile-photo-preview">
+                        @if (!string.IsNullOrWhiteSpace(Model.CurrentProfileImageUrl))
+                        {
+                            <img src="@Model.CurrentProfileImageUrl" alt="@Model.DisplayName portrait" />
+                        }
+                        else
+                        {
+                            <span>@(string.IsNullOrWhiteSpace(Model.DisplayName) ? "A" : Model.DisplayName.Substring(0, 1).ToUpperInvariant())</span>
+                        }
+                    </div>
+                    <div class="profile-photo-controls">
+                        <label asp-for="ProfileImage" class="form-label"></label>
+                        <input asp-for="ProfileImage" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control gallery-input" />
+                        <div class="field-hint">JPG, PNG, or WebP up to 10 MB. Cropped automatically into a neat square.</div>
+                        <span asp-validation-for="ProfileImage" class="field-error"></span>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.CurrentProfileImageUrl))
+                        {
+                            <div class="form-check gallery-check mt-2">
+                                <input asp-for="RemoveProfileImage" class="form-check-input" />
+                                <label asp-for="RemoveProfileImage" class="form-check-label"></label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="DisplayName" class="form-label"></label>
+                        <input asp-for="DisplayName" class="form-control gallery-input" />
+                        <span asp-validation-for="DisplayName" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control gallery-input" />
+                        <span asp-validation-for="City" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Bio" class="form-label"></label>
+                    <textarea asp-for="Bio" rows="4" class="form-control gallery-input"></textarea>
+                    <div class="field-hint">Minimum 30 characters.</div>
+                    <span asp-validation-for="Bio" class="field-error"></span>
+                </div>
+
+                <h2 class="form-section-heading">Portfolio &amp; Social Links</h2>
+                <p class="field-hint mb-3">Keep at least one active link starting with <code>https://</code>.</p>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="InstagramUrl" class="form-label"></label>
+                        <input asp-for="InstagramUrl" class="form-control gallery-input" placeholder="https://instagram.com/yourhandle" />
+                        <span asp-validation-for="InstagramUrl" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="FacebookUrl" class="form-label"></label>
+                        <input asp-for="FacebookUrl" class="form-control gallery-input" placeholder="https://facebook.com/yourpage" />
+                        <span asp-validation-for="FacebookUrl" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="TikTokUrl" class="form-label"></label>
+                        <input asp-for="TikTokUrl" class="form-control gallery-input" placeholder="https://tiktok.com/@@yourhandle" />
+                        <span asp-validation-for="TikTokUrl" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="PortfolioUrl" class="form-label"></label>
+                        <input asp-for="PortfolioUrl" class="form-control gallery-input" placeholder="https://yourwebsite.com" />
+                        <span asp-validation-for="PortfolioUrl" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4 align-items-end">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="WhatsAppNumber" class="form-label"></label>
+                        <input asp-for="WhatsAppNumber" class="form-control gallery-input" />
+                        <span asp-validation-for="WhatsAppNumber" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="form-check gallery-check">
+                            <input asp-for="ShowEmailPublicly" class="form-check-input" />
+                            <label asp-for="ShowEmailPublicly" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-numaish-primary">Save Profile Changes</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

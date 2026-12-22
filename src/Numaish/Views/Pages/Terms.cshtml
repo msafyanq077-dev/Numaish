@@ -1,0 +1,44 @@
+@using Microsoft.Extensions.Options
+@inject IOptions<NumaishOptions> NumaishConfig
+@{
+    ViewData["Title"] = "Terms of Use";
+    var options = NumaishConfig.Value;
+}
+
+<section class="gallery-section static-page-section">
+    <div class="container gallery-container">
+        <article class="editorial-doc">
+            <p class="eyebrow">Community Guidelines</p>
+            <h1 class="display-heading">Terms of Use</h1>
+            <p class="lead-copy">
+                By browsing, reaching out to artists, or exhibiting your work on Numaish, you agree to respect creators and follow these community guidelines.
+            </p>
+
+            <h2>1. Exhibition &amp; Direct Contact Only</h2>
+            <p>
+                Numaish is built for discovering artwork and contacting artists directly. Listed prices in PKR (or <em>Contact for Price</em>) are shared for guidance only—Numaish does not handle payments, hold money, arrange shipping, or take part in private agreements between artists and visitors.
+            </p>
+
+            <h2>2. Original Artwork Only</h2>
+            <p>
+                Artists may only share original works they created or have permission to exhibit. Each listing asks you to confirm your work is original, and new photos are checked to discourage copied or duplicate uploads.
+            </p>
+
+            <h2>3. Community Reports &amp; Paused Listings</h2>
+            <p>
+                Members with verified emails and accounts at least @options.ReporterMinAccountAgeDays days old may report an artwork once if something looks misleading or copied. When a piece receives @options.ReportsToHide separate reports, it is paused from the public gallery and the artist is notified by email. If an artist has @options.HiddenArtworksForSuspension or more paused works, new uploads are paused for @options.SuspensionDays days.
+            </p>
+
+            <h2>4. Respectful Messages &amp; Clean Listings</h2>
+            <p>
+                To keep conversations thoughtful and free of spam, members may send up to @options.InquiriesPerHour inquiries per hour and @options.InquiriesPerDay per day. Artwork titles and descriptions should focus on the piece itself—please avoid adding links, phone numbers, or promotional clutter. Accounts whose email address is not confirmed within 7 days are automatically removed.
+            </p>
+
+            <h2>5. Requesting a Review</h2>
+            <p>
+                If your artwork is paused and you would like it looked at again, you can request a review from your dashboard or write to
+                <a class="editorial-link" href="mailto:@options.SupportEmail">@options.SupportEmail</a>.
+            </p>
+        </article>
+    </div>
+</section>

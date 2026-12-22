@@ -1,0 +1,130 @@
+@model Numaish.ViewModels.Account.RegisterArtistViewModel
+@{
+    ViewData["Title"] = "Register as Artist";
+}
+
+<section class="gallery-section auth-section">
+    <div class="container gallery-container">
+        <div class="auth-panel auth-panel-wide">
+            <p class="eyebrow">Open Studio</p>
+            <h1 class="display-heading auth-title">Register as an Artist</h1>
+            <p class="auth-subtitle">
+                Build your public artist profile to exhibit original work across Pakistan. Just browsing?
+                <a class="editorial-link" href="/account/register-visitor">Create a visitor account</a>.
+            </p>
+
+            <form method="post" action="/account/register-artist" enctype="multipart/form-data" class="gallery-form" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="form-alert form-alert-error" role="alert"></div>
+
+                <h2 class="form-section-heading">Account Details</h2>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control gallery-input" autocomplete="name" />
+                        <span asp-validation-for="FullName" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control gallery-input" autocomplete="email" />
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control gallery-input" autocomplete="new-password" />
+                        <div class="field-hint">At least 8 characters with uppercase, lowercase, and a number.</div>
+                        <span asp-validation-for="Password" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
+                        <input asp-for="ConfirmPassword" class="form-control gallery-input" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                    </div>
+                </div>
+
+                <h2 class="form-section-heading">Public Artist Profile</h2>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="DisplayName" class="form-label"></label>
+                        <input asp-for="DisplayName" class="form-control gallery-input" />
+                        <span asp-validation-for="DisplayName" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control gallery-input" placeholder="e.g., Lahore, Karachi, Islamabad" />
+                        <span asp-validation-for="City" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Bio" class="form-label"></label>
+                    <textarea asp-for="Bio" rows="4" class="form-control gallery-input" placeholder="Share a brief note about your practice, themes, and mediums."></textarea>
+                    <div class="field-hint">Minimum 30 characters.</div>
+                    <span asp-validation-for="Bio" class="field-error"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ProfileImage" class="form-label"></label>
+                    <input asp-for="ProfileImage" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control gallery-input" />
+                    <div class="field-hint">JPG, PNG, or WebP up to 10 MB. Your photo is gently cropped into a neat square for your profile.</div>
+                    <span asp-validation-for="ProfileImage" class="field-error"></span>
+                </div>
+
+                <h2 class="form-section-heading">Portfolio &amp; Social Links</h2>
+                <p class="field-hint mb-3">Please add at least one link starting with <code>https://</code> so visitors can recognize your work.</p>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="InstagramUrl" class="form-label"></label>
+                        <input asp-for="InstagramUrl" class="form-control gallery-input" placeholder="https://instagram.com/yourhandle" />
+                        <span asp-validation-for="InstagramUrl" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="FacebookUrl" class="form-label"></label>
+                        <input asp-for="FacebookUrl" class="form-control gallery-input" placeholder="https://facebook.com/yourpage" />
+                        <span asp-validation-for="FacebookUrl" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="TikTokUrl" class="form-label"></label>
+                        <input asp-for="TikTokUrl" class="form-control gallery-input" placeholder="https://tiktok.com/@@yourhandle" />
+                        <span asp-validation-for="TikTokUrl" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="PortfolioUrl" class="form-label"></label>
+                        <input asp-for="PortfolioUrl" class="form-control gallery-input" placeholder="https://yourwebsite.com" />
+                        <span asp-validation-for="PortfolioUrl" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4 align-items-end">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="WhatsAppNumber" class="form-label"></label>
+                        <input asp-for="WhatsAppNumber" class="form-control gallery-input" placeholder="e.g., +92 300 1234567" />
+                        <span asp-validation-for="WhatsAppNumber" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="form-check gallery-check">
+                            <input asp-for="ShowEmailPublicly" class="form-check-input" />
+                            <label asp-for="ShowEmailPublicly" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-numaish-primary w-100">Create Artist Account</button>
+            </form>
+
+            <p class="auth-footer-note">
+                Already have an account? <a class="editorial-link" href="/account/login">Sign in</a>.
+            </p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

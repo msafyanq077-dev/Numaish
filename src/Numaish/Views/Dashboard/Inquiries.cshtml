@@ -1,0 +1,56 @@
+@model IEnumerable<Numaish.Models.Inquiry>
+@{
+    ViewData["Title"] = "Inquiries Inbox";
+}
+
+<section class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Inquiries Inbox</h1>
+        <a href="/dashboard" class="btn btn-outline-dark btn-sm">Back to Dashboard</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border">No inquiries received yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Artwork</th>
+                        <th>Visitor</th>
+                        <th>Message</th>
+                        <th>Email</th>
+                        <th>Received</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><a href="/artworks/@item.ArtworkId">@item.Artwork?.Title</a></td>
+                            <td>
+                                <div class="fw-semibold">@item.VisitorName</div>
+                                <div class="small text-muted">@item.VisitorEmail</div>
+                            </td>
+                            <td style="max-width:420px;white-space:pre-line;">@item.Message</td>
+                            <td>
+                                @if (item.EmailSent)
+                                {
+                                    <span class="badge bg-success">Queued</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Saved</span>
+                                }
+                            </td>
+                            <td class="small text-muted">@item.CreatedAt.ToLocalTime().ToString("g")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

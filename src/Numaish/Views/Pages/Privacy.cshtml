@@ -1,0 +1,47 @@
+@using Microsoft.Extensions.Options
+@inject IOptions<NumaishOptions> NumaishConfig
+@{
+    ViewData["Title"] = "Privacy Policy";
+    var supportEmail = NumaishConfig.Value.SupportEmail;
+}
+
+<section class="gallery-section static-page-section">
+    <div class="container gallery-container">
+        <article class="editorial-doc">
+            <p class="eyebrow">Your Privacy</p>
+            <h1 class="display-heading">Privacy Policy</h1>
+            <p class="lead-copy">
+                Numaish keeps only what is needed to verify accounts, present artist portfolios, protect the community, and deliver your inquiries directly.
+            </p>
+
+            <h2>Account &amp; Profile Details</h2>
+            <p>
+                When you join, we keep your name, email address, and protected sign-in details so you can manage your account safely. Exhibiting artists also share a public display name, city, short biography, optional portrait, and at least one portfolio or social link. Your email address stays private on public pages unless you choose to show it.
+            </p>
+
+            <h2>Artwork Photos</h2>
+            <p>
+                When an artist uploads a photo, hidden camera and location details are removed automatically before the artwork is shown in the gallery. We also keep a private record to help prevent copied or duplicate listings. When you remove an artwork from the gallery, its photos and duplicate-check records are removed as well.
+            </p>
+
+            <h2>Inquiries &amp; Account Deletion</h2>
+            <p>
+                When you message an artist about a piece, your name, email address, and note are delivered to that artist so they can reply to you directly. If you later delete your account, your personal account link is removed while the artist retains their past message for reference.
+            </p>
+
+            <h2>Browsing &amp; Respecting Your Space</h2>
+            <p>
+                Numaish keeps only essential sign-in preferences needed for the gallery to work smoothly. We do not sell your personal information, show third-party ads, or follow you across other websites.
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(supportEmail))
+            {
+                <h2>Questions</h2>
+                <p>
+                    If you have any questions about your privacy, write to
+                    <a class="editorial-link" href="mailto:@supportEmail">@supportEmail</a>.
+                </p>
+            }
+        </article>
+    </div>
+</section>

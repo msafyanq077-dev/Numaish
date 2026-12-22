@@ -1,0 +1,248 @@
+@model Numaish.ViewModels.Dashboard.DashboardViewModel
+@{
+    ViewData["Title"] = "Artist Dashboard";
+    var notice = TempData["DashboardNotice"] as string;
+    var errorNotice = TempData["DashboardError"] as string;
+}
+
+<section class="gallery-section static-page-section">
+    <div class="container gallery-container">
+        <div class="studio-shell">
+            <nav class="studio-subnav mb-4" aria-label="Artist studio navigation">
+                <a class="studio-subnav-link active" href="/dashboard" aria-current="page">Dashboard</a>
+                <a class="studio-subnav-link" href="/dashboard/artworks/new">Upload Artwork</a>
+                <a class="studio-subnav-link" href="/dashboard/profile">Edit Profile</a>
+            </nav>
+
+            <div class="section-header mb-4">
+                <div>
+                    <p class="eyebrow">Artist Studio</p>
+                    <h1 class="display-heading mb-0">Manage Your Exhibition</h1>
+                </div>
+                <a class="btn btn-numaish-primary" href="/dashboard/artworks/new">Upload New Artwork</a>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(notice))
+            {
+                <div class="form-alert form-alert-success mb-3" role="status">@notice</div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(errorNotice))
+            {
+                <div class="form-alert form-alert-error mb-3" role="alert">@errorNotice</div>
+            }
+
+            @if (Model.UploadsSuspendedUntil.HasValue && Model.UploadsSuspendedUntil.Value > DateTime.UtcNow)
+            {
+                <div class="form-alert form-alert-error mb-4" role="alert">
+                    New uploads are temporarily paused until @Model.UploadsSuspendedUntil.Value.ToLocalTime().ToString("d MMMM yyyy").
+                </div>
+            }
+
+            <nav class="dashboard-tabs mb-4" aria-label="Artwork and inquiry tabs">
+                <a class="dashboard-tab @(Model.ActiveTab == "available" ? "active" : "")" href="/dashboard?tab=available">
+                    Available <span class="tab-count">@Model.AvailableCount</span>
+                </a>
+                <a class="dashboard-tab @(Model.ActiveTab == "sold" ? "active" : "")" href="/dashboard?tab=sold">
+                    Sold <span class="tab-count">@Model.SoldCount</span>
+                </a>
+                <a class="dashboard-tab @(Model.ActiveTab == "unavailable" ? "active" : "")" href="/dashboard?tab=unavailable">
+                    Unavailable <span class="tab-count">@Model.UnavailableCount</span>
+                </a>
+                <a class="dashboard-tab @(Model.ActiveTab == "hidden" ? "active" : "")" href="/dashboard?tab=hidden">
+                    Paused <span class="tab-count">@Model.HiddenCount</span>
+                </a>
+                <a class="dashboard-tab @(Model.ActiveTab == "inquiries" ? "active" : "")" href="/dashboard?tab=inquiries">
+                    Inquiries <span class="tab-count">@Model.InquiriesCount</span>
+                </a>
+            </nav>
+
+            @if (Model.ActiveTab == "inquiries")
+            {
+                @if (Model.Inquiries.Count == 0)
+                {
+                    <div class="empty-gallery-panel">
+                        <p class="empty-gallery-title">No inquiries yet.</p>
+                        <p class="empty-gallery-copy mb-0">
+                            When visitors message you about one of your available pieces, their note will appear here.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="inquiry-list">
+                        @foreach (var inquiry in Model.Inquiries)
+                        {
+                            <article class="inquiry-card">
+                                <div class="inquiry-card-header">
+                                    <div>
+                                        <h2 class="inquiry-artwork-title">@inquiry.ArtworkTitle</h2>
+                                        <p class="inquiry-sender mb-0">
+                                            From <strong>@inquiry.VisitorName</strong> &middot;
+                                            <a class="editorial-link" href="mailto:@inquiry.VisitorEmail">@inquiry.VisitorEmail</a>
+                                        </p>
+                                    </div>
+                                    <span class="inquiry-date">@inquiry.CreatedAt.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</span>
+                                </div>
+                                <p class="inquiry-message">@inquiry.Message</p>
+                            </article>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                @if (Model.ActiveTab == "hidden")
+                {
+                    <div class="form-alert form-alert-neutral mb-4">
+                        Listings shown here were paused automatically following community reports and cannot be republished from this page. Review requests will be available here soon; in the meantime, you may update details or remove a listing.
+                    </div>
+                }
+
+                @if (Model.Artworks.Count == 0)
+                {
+                    <div class="empty-gallery-panel">
+                        <p class="empty-gallery-title">
+                            @(Model.ActiveTab switch
+                            {
+                                "sold" => "No artworks marked as sold yet.",
+                                "unavailable" => "No hidden listings right now.",
+                                "hidden" => "No paused artworks.",
+                                _ => "No available artworks yet."
+                            })
+                        </p>
+                        @if (Model.ActiveTab == "available")
+                        {
+                            <p class="empty-gallery-copy">Share your first original piece to begin exhibiting in the gallery.</p>
+                            <a class="btn btn-numaish-primary btn-sm" href="/dashboard/artworks/new">Upload Artwork</a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="dashboard-list">
+                        @foreach (var work in Model.Artworks)
+                        {
+                            <article class="dashboard-item">
+                                <div class="dashboard-item-thumb">
+                                    @if (!string.IsNullOrWhiteSpace(work.ThumbUrl))
+                                    {
+                                        <img src="@work.ThumbUrl" alt="@work.Title" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="artwork-placeholder">No Photo</span>
+                                    }
+                                </div>
+
+                                <div class="dashboard-item-body">
+                                    <div class="dashboard-item-top">
+                                        <div>
+                                            <h2 class="dashboard-item-title">@work.Title</h2>
+                                            <p class="dashboard-item-meta">
+                                                @work.CategoryName &middot; @work.MediumName &middot; @work.City &middot; <strong>@work.FormattedPrice</strong>
+                                            </p>
+                                        </div>
+                                        <span class="status-pill status-@work.Status.ToString().ToLowerInvariant()">
+                                            @(work.Status == ArtworkStatus.HiddenByReports ? "Paused" : work.Status.ToString())
+                                        </span>
+                                    </div>
+
+                                    @if (work.Status == ArtworkStatus.HiddenByReports)
+                                    {
+                                        <p class="dashboard-report-summary">
+                                            Paused after @work.ReportCount community report@(work.ReportCount == 1 ? "" : "s")
+                                            @if (work.ReportReasons.Count > 0)
+                                            {
+                                                <span>(@string.Join(", ", work.ReportReasons))</span>
+                                            }
+                                            .
+                                        </p>
+                                    }
+
+                                    <div class="dashboard-item-actions">
+                                        <a class="btn btn-numaish-outline btn-sm" href="/dashboard/artworks/@work.Id/edit">Edit</a>
+                                        @if (work.Status == ArtworkStatus.HiddenByReports)
+                                        {
+                                            <form method="post" action="/dashboard/artworks/@work.Id/appeal" class="d-inline-flex gap-1">
+                                                @Html.AntiForgeryToken()
+                                                <input type="text" name="appealNote" class="form-control form-control-sm" placeholder="Appeal note (optional)" maxlength="400" />
+                                                <button type="submit" class="btn btn-sm btn-outline-warning">Appeal</button>
+                                            </form>
+                                        }
+
+                                        @if (work.Status == ArtworkStatus.Available)
+                                        {
+                                            <form method="post" action="/dashboard/artworks/@work.Id/status" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="targetStatus" value="@ArtworkStatus.Sold" />
+                                                <input type="hidden" name="returnTab" value="@Model.ActiveTab" />
+                                                <button type="submit" class="btn btn-numaish-outline btn-sm">Mark Sold</button>
+                                            </form>
+                                            <form method="post" action="/dashboard/artworks/@work.Id/status" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="targetStatus" value="@ArtworkStatus.Unavailable" />
+                                                <input type="hidden" name="returnTab" value="@Model.ActiveTab" />
+                                                <button type="submit" class="btn btn-numaish-outline btn-sm">Mark Unavailable</button>
+                                            </form>
+                                        }
+                                        else if (work.Status == ArtworkStatus.Sold)
+                                        {
+                                            <form method="post" action="/dashboard/artworks/@work.Id/status" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="targetStatus" value="@ArtworkStatus.Available" />
+                                                <input type="hidden" name="returnTab" value="@Model.ActiveTab" />
+                                                <button type="submit" class="btn btn-numaish-outline btn-sm">Mark Available</button>
+                                            </form>
+                                            <form method="post" action="/dashboard/artworks/@work.Id/status" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="targetStatus" value="@ArtworkStatus.Unavailable" />
+                                                <input type="hidden" name="returnTab" value="@Model.ActiveTab" />
+                                                <button type="submit" class="btn btn-numaish-outline btn-sm">Mark Unavailable</button>
+                                            </form>
+                                        }
+                                        else if (work.Status == ArtworkStatus.Unavailable)
+                                        {
+                                            <form method="post" action="/dashboard/artworks/@work.Id/status" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="targetStatus" value="@ArtworkStatus.Available" />
+                                                <input type="hidden" name="returnTab" value="@Model.ActiveTab" />
+                                                <button type="submit" class="btn btn-numaish-outline btn-sm">Mark Available</button>
+                                            </form>
+                                            <form method="post" action="/dashboard/artworks/@work.Id/status" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="targetStatus" value="@ArtworkStatus.Sold" />
+                                                <input type="hidden" name="returnTab" value="@Model.ActiveTab" />
+                                                <button type="submit" class="btn btn-numaish-outline btn-sm">Mark Sold</button>
+                                            </form>
+                                        }
+
+                                        <form method="post"
+                                              action="/dashboard/artworks/@work.Id/delete"
+                                              class="d-inline ms-sm-auto"
+                                              data-confirm-message="Remove this artwork from the gallery? Its photos will be removed permanently.">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="returnTab" value="@Model.ActiveTab" />
+                                            <button type="submit" class="btn btn-numaish-danger btn-sm">Remove</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+            }
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="gallery-pagination mt-4" aria-label="Dashboard pages">
+                    @for (var p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <a class="page-chip @(p == Model.Page ? "active" : "")"
+                           href="/dashboard?tab=@Model.ActiveTab&amp;page=@p">@p</a>
+                    }
+                </nav>
+            }
+        </div>
+    </div>
+</section>

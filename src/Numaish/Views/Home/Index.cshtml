@@ -1,0 +1,273 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Original Pakistani Art";
+}
+
+<section class="hero-section">
+    <div class="container gallery-container">
+        <div class="hero-grid">
+            <div class="hero-copy-col">
+                <p class="eyebrow">Pakistani Contemporary Art Exhibition</p>
+                <h1 class="hero-title">
+                    Discover original works from local &amp; emerging artists across Pakistan.
+                </h1>
+                <p class="hero-subtitle">
+                    Numaish is a quiet, curated gallery where collectors and visitors explore authentic artwork and reach artists directly—without checkout carts, commissions, or middlemen.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-numaish-primary" href="/artworks">Explore Gallery</a>
+                    <a class="btn btn-numaish-outline" href="/account/register-artist">Exhibit Your Work</a>
+                </div>
+            </div>
+
+            <div class="hero-frame" aria-hidden="true">
+                <div class="hero-frame-inner">
+                    <div class="hero-frame-mark">
+                        <span class="hero-ur" lang="ur" dir="rtl">نمائش</span>
+                        <span class="hero-rule"></span>
+                        <span class="hero-en">EXHIBITION · PK</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="categories" class="gallery-section section-sand">
+    <div class="container gallery-container">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Curated Disciplines</p>
+                <h2 class="section-title">Browse by Category</h2>
+            </div>
+            <a class="section-link" href="/artworks">View all works &rarr;</a>
+        </div>
+
+        @if (Model.Categories.Count > 0)
+        {
+            <div class="category-grid">
+                @foreach (var category in Model.Categories)
+                {
+                    <a class="category-tile" href="/artworks?categoryId=@category.Id">
+                        <div class="category-motif" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3">
+                                @switch (category.Name)
+                                {
+                                    case "Painting":
+                                        <rect x="3" y="4" width="18" height="16" rx="1" />
+                                        <path d="M3 15l5-4 4 3 4-4 5 5" />
+                                        break;
+                                    case "Drawing":
+                                        <path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" />
+                                        <path d="M14 7l3 3" />
+                                        break;
+                                    case "Sketch":
+                                        <path d="M4 18c3-6 6-10 8-10s5 4 8 10" />
+                                        <path d="M6 12c2-3 4-5 6-5" />
+                                        break;
+                                    case "Calligraphy":
+                                        <path d="M5 19c4-1 9-6 13-14" />
+                                        <path d="M14 5h4v4" />
+                                        <circle cx="8" cy="11" r="1.2" />
+                                        break;
+                                    case "Photography":
+                                        <rect x="3" y="6" width="18" height="13" rx="1" />
+                                        <circle cx="12" cy="12.5" r="3.5" />
+                                        <path d="M9 6l1-2h4l1 2" />
+                                        break;
+                                    case "Digital Art":
+                                        <polygon points="12,3 21,8 21,16 12,21 3,16 3,8" />
+                                        <path d="M12 12l9-4M12 12L3 8M12 12v9" />
+                                        break;
+                                    case "Sculpture":
+                                        <ellipse cx="12" cy="6" rx="4" ry="2.2" />
+                                        <path d="M8 6c-1 5-1 8 0 12h8c1-4 1-7 0-12" />
+                                        <line x1="6" y1="20" x2="18" y2="20" />
+                                        break;
+                                    case "Craft":
+                                        <path d="M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" />
+                                        break;
+                                    case "Miniature Art":
+                                        <rect x="5" y="3" width="14" height="18" rx="1" />
+                                        <rect x="8" y="6" width="8" height="12" />
+                                        <circle cx="12" cy="12" r="2" />
+                                        break;
+                                    default:
+                                        <rect x="3" y="3" width="8" height="8" />
+                                        <rect x="13" y="13" width="8" height="8" />
+                                        <circle cx="17" cy="7" r="3.5" />
+                                        <path d="M3 20l8-8" />
+                                        break;
+                                }
+                            </svg>
+                        </div>
+                        <span class="category-name">@category.Name</span>
+                        <span class="category-meta">
+                            @(category.ArtworkCount == 1 ? "1 work" : $"{category.ArtworkCount} works")
+                        </span>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-gallery-note">
+                Categories are being prepared for the exhibition.
+            </div>
+        }
+    </div>
+</section>
+
+<section class="gallery-section">
+    <div class="container gallery-container">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Fresh From the Studio</p>
+                <h2 class="section-title">Latest Works</h2>
+            </div>
+            <a class="section-link" href="/artworks">Explore full gallery &rarr;</a>
+        </div>
+
+        @if (Model.LatestArtworks.Count > 0)
+        {
+            <div class="artwork-grid">
+                @foreach (var work in Model.LatestArtworks)
+                {
+                    <article class="artwork-tile">
+                        <a class="artwork-link" href="/artworks/@work.Id">
+                            <div class="artwork-media">
+                                @if (!string.IsNullOrWhiteSpace(work.ThumbUrl))
+                                {
+                                    <img src="@work.ThumbUrl" alt="@work.Title by @work.ArtistName" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="artwork-placeholder" aria-hidden="true">No Preview</div>
+                                }
+                            </div>
+                            <div class="artwork-info">
+                                <h3 class="artwork-title">@work.Title</h3>
+                                <p class="artwork-artist">@work.ArtistName</p>
+                                <div class="artwork-meta-row">
+                                    <span>@work.MediumName &middot; @work.City</span>
+                                    <span class="artwork-price">@work.FormattedPrice</span>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-gallery-panel">
+                <p class="empty-gallery-title">The walls are ready for the first exhibition.</p>
+                <p class="empty-gallery-copy">
+                    Once verified artists begin uploading original pieces, their newest works will appear here.
+                </p>
+                <a class="btn btn-numaish-outline btn-sm" href="/account/register-artist">Become an Exhibiting Artist</a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="gallery-section section-sand">
+    <div class="container gallery-container">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Independent Voices</p>
+                <h2 class="section-title">Featured Artists</h2>
+            </div>
+        </div>
+
+        @if (Model.FeaturedArtists.Count > 0)
+        {
+            <div class="artist-grid">
+                @foreach (var artist in Model.FeaturedArtists)
+                {
+                    <a class="artist-tile" href="/artists/@artist.Id">
+                        <div class="artist-avatar">
+                            @if (!string.IsNullOrWhiteSpace(artist.ProfileImageUrl))
+                            {
+                                <img src="@artist.ProfileImageUrl" alt="@artist.DisplayName" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span>@artist.DisplayName.Substring(0, 1).ToUpperInvariant()</span>
+                            }
+                        </div>
+                        <div class="artist-meta">
+                            <h3 class="artist-name">@artist.DisplayName</h3>
+                            <p class="artist-city">@artist.City</p>
+                            <span class="artist-count">
+                                @(artist.AvailableWorkCount == 1 ? "1 available work" : $"{artist.AvailableWorkCount} available works")
+                            </span>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-gallery-panel empty-gallery-panel-light">
+                <p class="empty-gallery-title">Meet the artists soon.</p>
+                <p class="empty-gallery-copy">
+                    Verified artists with available works are featured across Numaish so visitors can discover portfolios and connect directly.
+                </p>
+            </div>
+        }
+    </div>
+</section>
+
+<section id="how-it-works" class="gallery-section">
+    <div class="container gallery-container">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Direct &amp; Transparent</p>
+                <h2 class="section-title">How It Works</h2>
+            </div>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-item">
+                <span class="step-number">01</span>
+                <h3 class="step-title">Explore Original Art</h3>
+                <p class="step-copy">
+                    Filter by category, medium, city, or PKR price range to discover paintings, calligraphy, miniatures, sculpture, and digital works from verified artists.
+                </p>
+            </div>
+            <div class="step-item">
+                <span class="step-number">02</span>
+                <h3 class="step-title">Connect Directly</h3>
+                <p class="step-copy">
+                    Send an inquiry straight to the artist’s inbox or view their verified portfolio and social links. Numaish never takes a cut or sits between you and the studio.
+                </p>
+            </div>
+            <div class="step-item">
+                <span class="step-number">03</span>
+                <h3 class="step-title">Self-Moderated Integrity</h3>
+                <p class="step-copy">
+                    Artists confirm every piece is their own original work, uploads are checked to discourage copied pieces, and community reports automatically pause questionable listings for review.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-section cta-section">
+    <div class="container gallery-container">
+        <div class="cta-band">
+            <div>
+                <p class="eyebrow">Open Studio Call</p>
+                <h2 class="section-title mb-2">Ready to exhibit your work?</h2>
+                <p class="lead-copy mb-0">
+                    Create a verified artist profile, link your portfolio or social page, and showcase original pieces to visitors across Pakistan.
+                </p>
+            </div>
+            <div class="cta-actions">
+                <a class="btn btn-numaish-primary" href="/account/register-artist">Register as Artist</a>
+                <a class="btn btn-numaish-outline" href="/about">Learn More</a>
+            </div>
+        </div>
+    </div>
+</section>

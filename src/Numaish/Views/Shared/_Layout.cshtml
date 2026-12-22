@@ -1,0 +1,141 @@
+﻿@using Microsoft.Extensions.Options
+@inject IOptions<NumaishOptions> NumaishConfig
+@{
+    var pageTitle = ViewData["Title"] as string;
+    var fullTitle = string.IsNullOrWhiteSpace(pageTitle)
+        ? "Numaish | Pakistani Contemporary Art Gallery"
+        : $"{pageTitle} — Numaish";
+    var supportEmail = NumaishConfig.Value.SupportEmail;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@fullTitle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="numaish-body">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg site-nav" aria-label="Primary navigation">
+            <div class="container gallery-container">
+                <a class="brandmark" href="/" aria-label="Numaish Home">
+                    <span class="brand-ur" lang="ur" dir="rtl">نمائش</span>
+                    <span class="brand-sep" aria-hidden="true">|</span>
+                    <span class="brand-script">Numaish</span>
+                </a>
+
+                <button class="navbar-toggler site-nav-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#primaryNavMenu"
+                        aria-controls="primaryNavMenu"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="primaryNavMenu">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                        <li class="nav-item">
+                            <a class="nav-link site-nav-link" href="/artworks">Gallery</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link site-nav-link" href="/#how-it-works">How It Works</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link site-nav-link" href="/about">About</a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole("Artist"))
+                            {
+                                <li class="nav-item ms-lg-2">
+                                    <a class="nav-link site-nav-link" href="/dashboard">Dashboard</a>
+                                </li>
+                            }
+                            <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                                <form method="post" action="/account/logout" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-numaish-outline btn-sm">Sign Out</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item ms-lg-2">
+                                <a class="nav-link site-nav-link" href="/account/login">Sign In</a>
+                            </li>
+                            <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                                <a class="btn btn-numaish-primary btn-sm" href="/account/register-artist">For Artists</a>
+                            </li>
+                        }
+                        <li class="nav-item"><a class="nav-link" href="/gallery">Gallery</a></li>
+    <li class="nav-item"><a class="nav-link" href="/dashboard/inquiries">Inquiries</a></li>
+</ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content" class="site-main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container gallery-container">
+            <div class="row g-4 align-items-start">
+                <div class="col-12 col-md-5">
+                    <a class="brandmark brandmark-footer" href="/" aria-label="Numaish Home">
+                        <span class="brand-ur" lang="ur" dir="rtl">نمائش</span>
+                        <span class="brand-sep" aria-hidden="true">|</span>
+                        <span class="brand-script">Numaish</span>
+                    </a>
+                    <p class="footer-tagline mt-3 mb-0">
+                        An open exhibition space connecting local and emerging artists across Pakistan directly with visitors — with no carts, commissions, or middlemen.
+                    </p>
+                </div>
+
+                <div class="col-6 col-md-3 offset-md-1">
+                    <h2 class="footer-heading">Explore</h2>
+                    <ul class="footer-links">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/artworks">Browse Gallery</a></li>
+                        <li><a href="/#categories">Categories</a></li>
+                        <li><a href="/#how-it-works">How It Works</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h2 class="footer-heading">Information</h2>
+                    <ul class="footer-links">
+                        <li><a href="/about">About</a></li>
+                        <li><a href="/terms">Terms of Use</a></li>
+                        <li><a href="/privacy">Privacy Policy</a></li>
+                        @if (!string.IsNullOrWhiteSpace(supportEmail))
+                        {
+                            <li><a href="mailto:@supportEmail">@supportEmail</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; @DateTime.UtcNow.Year <span lang="ur" dir="rtl">نمائش</span> | Numaish</span>
+                <span>Original Artwork Discovery &amp; Direct Contact</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

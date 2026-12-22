@@ -1,0 +1,74 @@
+@model Numaish.ViewModels.Gallery.PublicArtistProfileViewModel
+@using Numaish.ViewModels.Gallery
+@{
+    ViewData["Title"] = Model.DisplayName;
+}
+
+<section class="container py-4">
+    <div class="row g-4 align-items-center mb-4 pb-4 border-bottom">
+        <div class="col-auto">
+            @if (!string.IsNullOrWhiteSpace(Model.ProfileImageUrl))
+            {
+                <img src="@Model.ProfileImageUrl" alt="@Model.DisplayName" class="rounded-circle border" style="width:96px;height:96px;object-fit:cover;" />
+            }
+        </div>
+        <div class="col">
+            <h1 class="h3 mb-1">@Model.DisplayName</h1>
+            <div class="text-muted small mb-2">@Model.City · Joined @Model.JoinedAt.ToString("MMM yyyy")</div>
+            <p class="mb-2">@Model.Bio</p>
+            <div class="d-flex flex-wrap gap-2 small">
+                @if (!string.IsNullOrWhiteSpace(Model.WhatsAppNumber))
+                {
+                    <span class="badge text-bg-light border">WhatsApp: @Model.WhatsAppNumber</span>
+                }
+                @if (PublicArtistProfileViewModel.IsSafeHttpsUrl(Model.InstagramUrl))
+                {
+                    <a href="@Model.InstagramUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">Instagram</a>
+                }
+                @if (PublicArtistProfileViewModel.IsSafeHttpsUrl(Model.FacebookUrl))
+                {
+                    <a href="@Model.FacebookUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">Facebook</a>
+                }
+                @if (PublicArtistProfileViewModel.IsSafeHttpsUrl(Model.TikTokUrl))
+                {
+                    <a href="@Model.TikTokUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">TikTok</a>
+                }
+                @if (PublicArtistProfileViewModel.IsSafeHttpsUrl(Model.PortfolioUrl))
+                {
+                    <a href="@Model.PortfolioUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">Portfolio</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h5 mb-3">Artworks (@Model.Artworks.Count)</h2>
+    @if (Model.Artworks.Count == 0)
+    {
+        <div class="alert alert-light border">No public artworks listed yet.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var art in Model.Artworks)
+            {
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <article class="card h-100">
+                        <a href="/artworks/@art.Id" class="text-decoration-none">
+                            @if (!string.IsNullOrWhiteSpace(art.ThumbUrl))
+                            {
+                                <img src="@art.ThumbUrl" alt="@art.Title" class="card-img-top" style="height:210px;object-fit:cover;" />
+                            }
+                        </a>
+                        <div class="card-body d-flex flex-column">
+                            <h3 class="h6 card-title mb-1">
+                                <a href="/artworks/@art.Id" class="text-dark text-decoration-none">@art.Title</a>
+                            </h3>
+                            <p class="small text-muted mb-2">@art.MediumName · @art.City</p>
+                            <div class="mt-auto fw-semibold">@art.FormattedPrice</div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</section>

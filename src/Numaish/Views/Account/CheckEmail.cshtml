@@ -1,0 +1,20 @@
+@{
+    var heading = (ViewData["Heading"] as string) ?? "Check your inbox";
+    var message = (ViewData["Message"] as string) ?? "Please follow the link we sent to your email address.";
+    ViewData["Title"] = heading;
+}
+
+<section class="gallery-section auth-section">
+    <div class="container gallery-container">
+        <div class="auth-panel text-center">
+            <p class="eyebrow">Email Sent</p>
+            <h1 class="display-heading auth-title">@heading</h1>
+            <p class="auth-subtitle mx-auto mb-4">@message</p>
+
+            <div class="error-actions">
+                <a class="btn btn-numaish-primary" href="/account/login">Go to Sign In</a>
+                <a class="btn btn-numaish-outline" href="/">Return Home</a>
+            </div>
+        </div>
+    </div>
+</section>

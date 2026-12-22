@@ -1,0 +1,163 @@
+@model Numaish.ViewModels.Gallery.ArtworkDetailViewModel
+@using Numaish.ViewModels.Gallery
+@{
+    ViewData["Title"] = Model.Title;
+    var primary = Model.Images.FirstOrDefault(i => i.IsPrimary) ?? Model.Images.FirstOrDefault();
+}
+
+<section class="container py-4">
+    <div class="mb-3">
+        <a href="/gallery" class="text-decoration-none">&larr; Back to Gallery</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-7">
+            @if (primary is not null)
+            {
+                <img id="mainArtworkImage" src="@primary.ImageUrl" alt="@Model.Title" class="img-fluid rounded border w-100 mb-3" style="max-height:540px;object-fit:contain;" />
+            }
+
+            @if (Model.Images.Count > 1)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var img in Model.Images)
+                    {
+                        <button type="button" class="p-0 border rounded overflow-hidden" onclick="document.getElementById('mainArtworkImage').src='@img.ImageUrl'">
+                            <img src="@img.ThumbUrl" alt="@Model.Title thumbnail" style="width:76px;height:76px;object-fit:cover;" />
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge bg-dark">@Model.Status</span>
+                @if (Model.IsOwner)
+                {
+                    <a href="/dashboard/artworks/@Model.Id/edit" class="btn btn-sm btn-outline-dark">Edit Artwork</a>
+                }
+            </div>
+
+            <h1 class="h3 mb-2">@Model.Title</h1>
+            <div class="fs-5 fw-semibold mb-3">@Model.FormattedPrice</div>
+
+            <p class="mb-4">@Model.Description</p>
+
+            <dl class="row small border-top pt-3 mb-4">
+                <dt class="col-5 text-muted">Category</dt>
+                <dd class="col-7">@Model.CategoryName</dd>
+
+                <dt class="col-5 text-muted">Medium</dt>
+                <dd class="col-7">@Model.MediumName</dd>
+
+                <dt class="col-5 text-muted">City</dt>
+                <dd class="col-7">@Model.City</dd>
+
+                <dt class="col-5 text-muted">Dimensions</dt>
+                <dd class="col-7">@Model.Dimensions</dd>
+
+                <dt class="col-5 text-muted">Year</dt>
+                <dd class="col-7">@Model.YearCreated</dd>
+            </dl>
+
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h6 mb-1">
+                        <a href="/artists/@Model.ArtistId" class="text-dark text-decoration-none">@Model.ArtistDisplayName</a>
+                    </h2>
+                    <div class="small text-muted mb-3">@Model.ArtistCity</div>
+
+                    <div class="d-flex flex-wrap gap-2 small">
+                        @if (!string.IsNullOrWhiteSpace(Model.WhatsAppNumber))
+                        {
+                            <span class="badge text-bg-light border">WhatsApp: @Model.WhatsAppNumber</span>
+                        }
+                        @if (PublicArtistProfileViewModel.IsSafeHttpsUrl(Model.InstagramUrl))
+                        {
+                            <a href="@Model.InstagramUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">Instagram</a>
+                        }
+                        @if (PublicArtistProfileViewModel.IsSafeHttpsUrl(Model.FacebookUrl))
+                        {
+                            <a href="@Model.FacebookUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">Facebook</a>
+                        }
+                        @if (PublicArtistProfileViewModel.IsSafeHttpsUrl(Model.TikTokUrl))
+                        {
+                            <a href="@Model.TikTokUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">TikTok</a>
+                        }
+                        @if (PublicArtistProfileViewModel.IsSafeHttpsUrl(Model.PortfolioUrl))
+                        {
+                            <a href="@Model.PortfolioUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">Portfolio</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container pb-5">
+    @if (TempData["Success"] is string okMsg)
+    {
+        <div class="alert alert-success">@okMsg</div>
+    }
+    @if (TempData["Error"] is string errMsg)
+    {
+        <div class="alert alert-danger">@errMsg</div>
+    }
+
+    <div class="row g-4 mt-2">
+        <div class="col-12 col-lg-7">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Inquire About This Artwork</h2>
+                    <form method="post" action="/artworks/@Model.Id/inquire">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ArtworkId" value="@Model.Id" />
+                        <div class="mb-3">
+                            <label class="form-label" for="VisitorName">Your Name</label>
+                            <input id="VisitorName" name="VisitorName" class="form-control" required maxlength="100" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="VisitorEmail">Your Email</label>
+                            <input id="VisitorEmail" name="VisitorEmail" type="email" class="form-control" required maxlength="256" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="Message">Message</label>
+                            <textarea id="Message" name="Message" rows="4" class="form-control" required minlength="10" maxlength="1500"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-dark">Send Inquiry</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Report Artwork</h2>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form method="post" action="/artworks/@Model.Id/report">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="ArtworkId" value="@Model.Id" />
+                            <div class="mb-3">
+                                <label class="form-label" for="Reason">Reason</label>
+                                <select id="Reason" name="Reason" class="form-select" asp-items="Html.GetEnumSelectList<Numaish.Models.Enums.ReportReason>()"></select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="Details">Details (optional)</label>
+                                <textarea id="Details" name="Details" rows="3" class="form-control" maxlength="500"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-outline-danger">Submit Report</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">Sign in to report a listing.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

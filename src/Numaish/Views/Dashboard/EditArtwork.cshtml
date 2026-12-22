@@ -1,0 +1,151 @@
+@model Numaish.ViewModels.Dashboard.EditArtworkViewModel
+@{
+    ViewData["Title"] = "Edit Artwork";
+}
+
+<section class="gallery-section static-page-section">
+    <div class="container gallery-container">
+        <div class="auth-panel auth-panel-wide">
+            <nav class="studio-subnav mb-4" aria-label="Artist studio navigation">
+                <a class="studio-subnav-link" href="/dashboard">Dashboard</a>
+                <a class="studio-subnav-link" href="/dashboard/artworks/new">Upload Artwork</a>
+                <a class="studio-subnav-link" href="/dashboard/profile">Edit Profile</a>
+            </nav>
+
+            <p class="eyebrow">Artist Studio</p>
+            <h1 class="display-heading auth-title">Edit Artwork</h1>
+            <p class="auth-subtitle">
+                Update details, pricing, or photos for your listing.
+            </p>
+
+            @if (Model.IsHiddenByReports)
+            {
+                <div class="form-alert form-alert-error mb-4" role="alert">
+                    This artwork is currently paused following community reports. You may update its details or remove it, but it cannot be made public again here.
+                </div>
+            }
+
+            <form method="post" action="/dashboard/artworks/@Model.Id/edit" enctype="multipart/form-data" class="gallery-form" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="form-alert form-alert-error" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control gallery-input" maxlength="120" />
+                    <span asp-validation-for="Title" class="field-error"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" rows="5" class="form-control gallery-input" maxlength="2000"></textarea>
+                    <div class="field-hint">20 to 2,000 characters. Please leave out links and phone numbers.</div>
+                    <span asp-validation-for="Description" class="field-error"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="CategoryId" class="form-label"></label>
+                        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select gallery-input">
+                            <option value="0">Choose a category</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="MediumId" class="form-label"></label>
+                        <select asp-for="MediumId" asp-items="Model.Mediums" class="form-select gallery-input">
+                            <option value="0">Choose a medium</option>
+                        </select>
+                        <span asp-validation-for="MediumId" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control gallery-input" maxlength="60" />
+                        <span asp-validation-for="City" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label asp-for="Dimensions" class="form-label"></label>
+                        <input asp-for="Dimensions" class="form-control gallery-input" maxlength="50" />
+                        <span asp-validation-for="Dimensions" class="field-error"></span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label asp-for="YearCreated" class="form-label"></label>
+                        <input asp-for="YearCreated" type="number" class="form-control gallery-input" min="1900" max="@DateTime.UtcNow.Year" />
+                        <span asp-validation-for="YearCreated" class="field-error"></span>
+                    </div>
+                </div>
+
+                <h2 class="form-section-heading">Pricing</h2>
+
+                <div class="row g-3 mb-4 align-items-end">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="PriceType" class="form-label"></label>
+                        <select asp-for="PriceType" class="form-select gallery-input" id="priceTypeSelect">
+                            <option value="@PriceType.Fixed">Fixed Price (PKR)</option>
+                            <option value="@PriceType.ContactForPrice">Contact for Price</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6" id="fixedPriceGroup">
+                        <label asp-for="Price" class="form-label"></label>
+                        <input asp-for="Price" type="number" step="1" min="1" max="99999999" class="form-control gallery-input" id="priceInput" />
+                        <span asp-validation-for="Price" class="field-error"></span>
+                    </div>
+                </div>
+
+                <h2 class="form-section-heading">Photos</h2>
+
+                @if (Model.ExistingImages.Count > 0)
+                {
+                    <div class="edit-images-grid mb-4">
+                        @foreach (var img in Model.ExistingImages)
+                        {
+                            <div class="edit-image-card">
+                                <div class="edit-image-frame">
+                                    <img src="@img.ThumbUrl" alt="Artwork photo" loading="lazy" />
+                                </div>
+                                <div class="edit-image-controls">
+                                    <div class="form-check gallery-check">
+                                        <input type="radio"
+                                               class="form-check-input"
+                                               name="PrimaryImageId"
+                                               id="primary_@img.Id"
+                                               value="@img.Id"
+                                               checked="@(Model.PrimaryImageId == img.Id)" />
+                                        <label class="form-check-label" for="primary_@img.Id">Cover photo</label>
+                                    </div>
+                                    <div class="form-check gallery-check">
+                                        <input type="checkbox"
+                                               class="form-check-input"
+                                               name="RemoveImageIds"
+                                               id="remove_@img.Id"
+                                               value="@img.Id"
+                                               checked="@(Model.RemoveImageIds.Contains(img.Id))" />
+                                        <label class="form-check-label text-remove" for="remove_@img.Id">Remove</label>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="mb-4">
+                    <label asp-for="NewImages" class="form-label"></label>
+                    <input asp-for="NewImages" type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control gallery-input" />
+                    <div class="field-hint">Keep at least 1 and no more than 5 photos total (JPG, PNG, or WebP, up to 10 MB each, 600–8,000 px).</div>
+                    <span asp-validation-for="NewImages" class="field-error"></span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-numaish-primary">Save Changes</button>
+                    <a class="btn btn-numaish-outline" href="/dashboard">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
