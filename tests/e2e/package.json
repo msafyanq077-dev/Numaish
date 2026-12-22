@@ -1,0 +1,19 @@
+{
+  "name": "numaish-e2e",
+  "private": true,
+  "description": "Playwright end-to-end tests for the Numaish auth flows.",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^24.10.2",
+    "@types/pg": "^8.15.6",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}
